@@ -2,14 +2,14 @@ name: FreeGameHost Auto Renew
 
 on:
   schedule:
-    # 每 2 小时执行一次（8 小时有效期 + 2 小时冷却）
-    - cron: "15 */2 * * *"
+    # 每 8 小时执行一次（UTC 00:15 / 08:15 / 16:15）
+    - cron: "15 */8 * * *"
   workflow_dispatch:
 
 jobs:
   renew:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -63,6 +63,11 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           TG_ALWAYS_NOTIFY: ${{ vars.TG_ALWAYS_NOTIFY || '0' }}
         run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            DELAY=$((RANDOM % 900))
+            echo "随机延迟 ${DELAY} 秒后开始执行..."
+            sleep $DELAY
+          fi
           if command -v xvfb-run >/dev/null 2>&1; then
             xvfb-run --auto-servernum --server-args="-screen 0 1366x900x24" python renew.py
           else
