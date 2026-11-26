@@ -61,7 +61,7 @@ jobs:
           PROXY_URL: ${{ secrets.PROXY_URL }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          TG_ALWAYS_NOTIFY: ${{ vars.TG_ALWAYS_NOTIFY || '0' }}
+          TG_ALWAYS_NOTIFY: ${{ vars.TG_ALWAYS_NOTIFY || '1' }}
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
             DELAY=$((RANDOM % 900))
